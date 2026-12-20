@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: blocks_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/blocks_test
+      JWT_SECRET: ci-only-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Unit and integration tests
+        run: npm test
+      - run: npm run build
+
+      - name: End-to-end tests in a real browser
+        run: |
+          npx playwright install --with-deps chromium
+          npm start > server.log 2>&1 &
+          npx wait-on -t 30000 http://localhost:4000/api/health
+          npm run e2e
+      - name: Load test (25 clients on one page)
+        run: npm run bench -- --clients 25 --chars 120
+      - name: Server log
+        if: failure()
+        run: cat server.log

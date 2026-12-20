@@ -1,0 +1,26 @@
+{
+  "name": "blocks-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A collaborative block-based workspace with real-time sync, offline editing and AI Q&A over your pages.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/shared",
+    "packages/server",
+    "packages/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @blocks/server & npm run dev --workspace @blocks/web",
+    "build": "npm run build --workspace @blocks/web",
+    "start": "npm run start --workspace @blocks/server",
+    "migrate": "npm run migrate --workspace @blocks/server",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "bench": "npm run bench --workspace @blocks/server",
+    "e2e": "npm run e2e --workspace @blocks/web",
+    "eval": "npm run eval --workspace @blocks/server"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
